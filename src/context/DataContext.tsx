@@ -36,8 +36,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
-  // Connect to WebSocket if not paused
-  useWebSocket(options.paused ? '' : 'ws://localhost:8080', handleNewData);
+  // Connect to WebSocket; when paused, the hook will tear down the connection
+  useWebSocket(options.paused ? '' : 'ws://localhost:8080', handleNewData, options.paused);
 
   const setMetric = (metric: MetricKey) => {
     setOptions((opts) => ({ ...opts, metric }));

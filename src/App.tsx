@@ -17,9 +17,14 @@ import { BarChart } from '@/components/BarChart';
  */
 const App: React.FC = () => {
   const { dataSeries, options } = useDataContext();
-  // Filter data to only include samples within the selected time window
-  const now = Date.now();
-  const filtered = dataSeries.filter((d) => d.timestamp > now - options.timeWindow);
+  /*
+   * Filter data to only include samples within the selected time window.  Use the
+   * timestamp of the latest data point as the reference for the window so that
+   * pausing the feed or delays in updates do not cause the window to drift
+   * based on the client clock.  If no data exists yet, fall back to Date.now().
+   */
+  const lastTimestamp = dataSeries.length ? dataSeries[dataSeries.length - 1].timestamp : Date.now();
+  const filtered = dataSeries.filter((d) => d.timestamp >= lastTimestamp - options.timeWindow);
 
   return (
     <div className="min-h-screen p-4 text-gray-200 bg-gray-900">
